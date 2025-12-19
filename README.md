@@ -29,6 +29,11 @@ A ComfyUI custom node package for managing subprocesses within ComfyUI workflows
 - `command` (STRING, multiline): The command to execute
 - `args` (STRING, multiline, optional): Arguments for the command (space-separated)
 - `cwd` (STRING, multiline, optional): Working directory for the process
+- `buffer_size` (INT, optional): Size of output buffer in bytes (default: 1024, min: 1, max: 1048576)
+- `trigger_phrase` (STRING, optional): Phrase to wait for in process output before continuing (default: "")
+- `print_output` (BOOLEAN, optional): Whether to print process output to console (default: False)
+- `post_start_wait_ms` (INT, optional): Milliseconds to wait after process starts (default: 500, min: 0, max: 30000)
+- `trigger_timeout` (FLOAT, optional): Seconds to wait for trigger phrase (default: 10.0, min: 0.1, max: 300.0)
 
 **Outputs:**
 - `trigger` (*): Passthrough of the input trigger
@@ -64,6 +69,30 @@ A ComfyUI custom node package for managing subprocesses within ComfyUI workflows
 **Outputs:**
 - `trigger` (*): Passthrough of the input trigger
 - `success` (BOOLEAN): Whether the operation was successful
+- `status` (STRING): Status message describing the result
+
+### Kill Process by PID
+
+**Inputs:**
+- `trigger` (*): Passthrough trigger - node executes when this input is provided
+- `pid` (INT): Process ID to terminate (default: 0)
+- `force_kill` (BOOLEAN, optional): Whether to force kill (default: False)
+
+**Outputs:**
+- `trigger` (*): Passthrough of the input trigger
+- `success` (BOOLEAN): Whether the termination was successful
+- `status` (STRING): Status message describing the result
+
+### Kill Process by Name
+
+**Inputs:**
+- `trigger` (*): Passthrough trigger - node executes when this input is provided
+- `name` (STRING): Process name to terminate (e.g., "notepad.exe")
+- `force_kill` (BOOLEAN, optional): Whether to force kill (default: False)
+
+**Outputs:**
+- `trigger` (*): Passthrough of the input trigger
+- `success` (BOOLEAN): Whether the termination was successful
 - `status` (STRING): Status message describing the result
 
 ## Usage
