@@ -37,6 +37,8 @@ class ProcessManager:
     buffers = {}    # key -> CircularBuffer
     trigger_events = {}  # key -> threading.Event
     reader_threads = {}  # key -> Thread
+    print_queue = deque()  # Queue for async printing: (is_stderr, data)
+    print_thread = None  # Single print thread for all processes
 
     @classmethod
     def _cleanup_process_resources(cls, key):
@@ -70,8 +72,7 @@ class ProcessManager:
                         if data:
                             buffer.append(data)
                             if print_output:
-                                sys.stdout.buffer.write(data)
-                                sys.stdout.flush()
+                                cls.print_queue.append((False, data))  # False for stdout
                             data_read = True
                             if trigger_phrase and not trigger_event.is_set() and buffer.contains(trigger_phrase):
                                 trigger_event.set()
@@ -85,8 +86,7 @@ class ProcessManager:
                         if data:
                             buffer.append(data)
                             if print_output:
-                                sys.stderr.buffer.write(data)
-                                sys.stderr.flush()
+                                cls.print_queue.append((True, data))  # True for stderr
                             data_read = True
                             if trigger_phrase and not trigger_event.is_set() and buffer.contains(trigger_phrase):
                                 trigger_event.set()
@@ -105,6 +105,21 @@ class ProcessManager:
                 proc.stdout.close()
             if proc.stderr:
                 proc.stderr.close()
+
+    @classmethod
+    def _print_worker(cls):
+        """Background thread to handle asynchronous printing."""
+        while True:
+            try:
+                if cls.print_queue:
+                    is_stderr, data = cls.print_queue.popleft()
+                    stream = sys.stderr if is_stderr else sys.stdout
+                    stream.write(data.decode('utf-8', errors='replace'))
+                else:
+                    time.sleep(0.01)  # Brief sleep when queue is empty
+            except Exception as e:
+                print(f"Error in print worker: {e}")
+                time.sleep(0.1)  # Sleep longer on error
 
     @classmethod
     def start_process(cls, key, command, args=None, cwd=None, buffer_size=1024, trigger_phrase=None, print_output=False, post_start_wait_ms=500, trigger_timeout=10.0):
@@ -135,6 +150,11 @@ class ProcessManager:
             cls.buffers[key] = buffer
             trigger_event = threading.Event()
             cls.trigger_events[key] = trigger_event
+
+            # Start print thread if printing is enabled and not already started
+            if print_output and cls.print_thread is None:
+                cls.print_thread = threading.Thread(target=cls._print_worker, daemon=True)
+                cls.print_thread.start()
 
             # Start output reader thread
             reader_thread = threading.Thread(
