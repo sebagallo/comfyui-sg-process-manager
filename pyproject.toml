@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-sg-process-manager"
 description = "A ComfyUI custom node package for managing subprocesses within ComfyUI workflows."
-version = "1.0.0"
+version = "1.1.0"
 license = { file = "LICENSE" }
 dependencies = []
 

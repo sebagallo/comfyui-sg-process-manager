@@ -1,4 +1,5 @@
 from ..process_manager import ProcessManager
+from comfy.comfy_types.node_typing import IO
 
 class StartProcessNode:
     """
@@ -9,7 +10,7 @@ class StartProcessNode:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "trigger": ("*",),
+                "trigger": (IO.ANY,),
                 "process_key": ("STRING", {"default": "my_process"}),
                 "command": ("STRING", {"multiline": True, "default": ""}),
             },
@@ -24,7 +25,7 @@ class StartProcessNode:
             }
         }
 
-    RETURN_TYPES = ("*", "INT", "STRING")
+    RETURN_TYPES = (IO.ANY, "INT", "STRING")
     RETURN_NAMES = ("trigger", "pid", "status")
 
     FUNCTION = "start_process"

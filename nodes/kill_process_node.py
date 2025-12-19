@@ -1,4 +1,5 @@
 from ..process_manager import ProcessManager
+from comfy.comfy_types.node_typing import IO
 
 class KillProcessNode:
     """
@@ -9,7 +10,7 @@ class KillProcessNode:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "trigger": ("*",),
+                "trigger": (IO.ANY,),
                 "process_key": ("STRING", {"default": "my_process"}),
             },
             "optional": {
@@ -17,7 +18,7 @@ class KillProcessNode:
             }
         }
 
-    RETURN_TYPES = ("*", "BOOLEAN", "STRING")
+    RETURN_TYPES = (IO.ANY, "BOOLEAN", "STRING")
     RETURN_NAMES = ("trigger", "success", "status")
 
     FUNCTION = "kill_process"

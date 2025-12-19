@@ -1,6 +1,7 @@
 import os
 import signal
 import subprocess
+from comfy.comfy_types.node_typing import IO
 
 class KillProcessByPidNode:
     """
@@ -11,7 +12,7 @@ class KillProcessByPidNode:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "trigger": ("*",),
+                "trigger": (IO.ANY,),
                 "pid": ("INT", {"default": 0}),
             },
             "optional": {
@@ -19,7 +20,7 @@ class KillProcessByPidNode:
             }
         }
 
-    RETURN_TYPES = ("*", "BOOLEAN", "STRING")
+    RETURN_TYPES = (IO.ANY, "BOOLEAN", "STRING")
     RETURN_NAMES = ("trigger", "success", "status")
 
     FUNCTION = "kill_process_by_pid"

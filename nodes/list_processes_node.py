@@ -1,4 +1,5 @@
 from ..process_manager import ProcessManager
+from comfy.comfy_types.node_typing import IO
 
 class ListProcessesNode:
     """
@@ -9,11 +10,11 @@ class ListProcessesNode:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "trigger": ("*",),
+                "trigger": (IO.ANY,),
             }
         }
 
-    RETURN_TYPES = ("*", ["STRING"])
+    RETURN_TYPES = (IO.ANY, ["STRING"])
     RETURN_NAMES = ("trigger", "process_keys")
 
     FUNCTION = "list_processes"
