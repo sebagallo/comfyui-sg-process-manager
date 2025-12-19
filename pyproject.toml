@@ -1,0 +1,14 @@
+[project]
+name = "comfyui-sg-process-manager"
+description = "A ComfyUI custom node package for managing subprocesses within ComfyUI workflows."
+version = "1.0.0"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/sebagallo/comfyui-sg-process-manager"
+
+[tool.comfy]
+PublisherId = "sebagallo"
+DisplayName = "comfyui-sg-process-manager"
+Icon = "https://raw.githubusercontent.com/sebagallo/comfyui-sg-process-manager/master/assets/icon.png"
